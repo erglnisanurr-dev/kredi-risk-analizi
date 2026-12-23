@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karar Ağacı ile kredi riski sınıflandırması</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Bu müşterinin kredisi iyi mi, kötü mü?</h1>
+<p>4454 başvuruluk veriyle eğitilen bir karar ağacı sınıflandırıcısı.</p>
+<nav><a href="#veri">Veri</a> <a href="#yontem">Yöntem</a> <a href="#sonuclar">Sonuçlar</a> <a href="#agac">Ağaç</a></nav>
+</header>
+<main>
+<section id="veri">
+<h2>Veri</h2>
+<p><code>credit_data</code> (R <code>modeldata</code> paketi, <a href="https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/modeldata/credit_data.csv">Rdatasets</a>): 13 özellik, 3200 iyi ve 1254 kötü kayıt. En çok eksik değer gelir sütununda (381).</p>
+<figure><a href="images/hedef.png"><img src="images/hedef.png" alt="Hedef dağılımı" loading="lazy"></a><figcaption><strong>Hedef dağılımı.</strong> Sınıflar dengesiz.</figcaption></figure>
+<figure><a href="images/histogram.png"><img src="images/histogram.png" alt="Kıdem, yaş ve kredi tutarı" loading="lazy"></a><figcaption><strong>Kıdem, yaş ve kredi tutarı.</strong> İki sınıfın dağılımları karşılaştırılıyor.</figcaption></figure>
+<figure><a href="images/korelasyon.png"><img src="images/korelasyon.png" alt="Korelasyon" loading="lazy"></a><figcaption><strong>Korelasyon.</strong> Sayısal değişkenler ve kötü kredi göstergesi.</figcaption></figure>
+<figure><a href="images/is_turu.png"><img src="images/is_turu.png" alt="İş türüne göre risk" loading="lazy"></a><figcaption><strong>İş türüne göre risk.</strong> Kötü kredi oranı iş türüne göre değişiyor.</figcaption></figure>
+</section>
+<section id="yontem">
+<h2>Yöntem</h2>
+<ol>
+<li>Veri %80 eğitim, %20 test olarak tabakalı ayrıldı.</li>
+<li>Eksik değer doldurma, One-Hot Encoding ve ölçeklendirme yalnızca eğitim verisinden öğrenildi.</li>
+<li>Parametreler 5 katlı çapraz doğrulamayla seçildi: entropy, en fazla 6 derinlik, yaprakta en az 20 örnek, dengeli sınıf ağırlığı.</li>
+</ol>
+</section>
+<section id="sonuclar">
+<h2>Sonuçlar</h2>
+<div class="table"><table>
+<thead><tr><th>Model</th><th>Eğitim acc.</th><th>Test acc.</th><th>F1 (kötü)</th><th>ROC-AUC</th></tr></thead>
+<tbody>
+<tr><th>Referans (hep iyi)</th><td>0.718</td><td>0.718</td><td>0.000</td><td>0.500</td></tr>
+<tr><th>Sınırsız ağaç</th><td>1.000</td><td>0.718</td><td>0.509</td><td>0.657</td></tr>
+<tr class="best"><th>Ayarlanmış ağaç</th><td>0.744</td><td>0.694</td><td>0.584</td><td>0.783</td></tr>
+</tbody></table></div>
+<p>Ayarlanmış ağaç kötü kredilerin %76'sını yakalıyor, ancak "kötü" dediklerinin yalnızca %47'si gerçekten kötü. Tek başına ret kararı için kullanılmamalı.</p>
+<figure><a href="images/degerlendirme.png"><img src="images/degerlendirme.png" alt="Karışıklık matrisi ve ROC eğrisi" loading="lazy"></a><figcaption><strong>Karışıklık matrisi ve ROC eğrisi.</strong> Test seti sonuçları.</figcaption></figure>
+<figure><a href="images/onem.png"><img src="images/onem.png" alt="Özellik önemleri" loading="lazy"></a><figcaption><strong>Özellik önemleri.</strong> Modelin en çok yararlandığı değişkenler.</figcaption></figure>
+</section>
+<section id="agac">
+<h2>Ağaç</h2>
+<figure><a href="images/agac.png"><img src="images/agac.png" alt="İlk üç seviye" loading="lazy"></a><figcaption><strong>İlk üç seviye.</strong> Büyütmek için görsele tıklayın. Sayısal eşikler ölçeklenmiş değerlerdir.</figcaption></figure>
+</section>
+</main>
+</body>
+</html>
